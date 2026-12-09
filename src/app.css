@@ -76,3 +76,7 @@ button:disabled { cursor: not-allowed; }
   animation: spin 0.8s linear infinite;
 }
 @keyframes spin { to { transform: rotate(360deg); } }
+.empty_state { min-height: 280px; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 28px 15px; text-align: center; }
+.empty_icon { display: grid; width: 48px; height: 48px; place-items: center; margin-bottom: 13px; color: var(--accent); background: var(--accent-soft); border-radius: 16px; }
+.empty_state h2 { margin: 0 0 7px; font: 700 16px Manrope, sans-serif; letter-spacing: -.3px; }
+.empty_state p { max-width: 320px; margin: 0 0 17px; color: var(--muted); font-size: 11px; line-height: 1.6; }
