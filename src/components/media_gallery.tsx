@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
-  ImagePlus, Plus, Upload, Video, X,
+  ImagePlus, Plus, Trash2, Upload, Video, X,
 } from "lucide-react";
 import { API_BASE_URL } from "../api_client";
-import { getAlbumMedia, streamAlbumEvents, uploadAlbumMedia } from "../media_api";
+import { deleteAlbumMedia, getAlbumMedia, streamAlbumEvents, uploadAlbumMedia } from "../media_api";
 import type { Album, MediaItem } from "../types";
 import { AuthenticatedMedia } from "./authenticated_media";
 import { EmptyState } from "./empty_state";
@@ -14,6 +14,7 @@ type SyncState = "connecting" | "connected" | "reconnecting";
 type MediaGalleryProps = {
   album: Album;
   token: string;
+  userId: string;
   onError: (message: string) => void;
   onToast: (message: string) => void;
   onAlbumUpdated: () => Promise<void>;
@@ -32,7 +33,7 @@ const mediaUrl = (item: MediaItem) => resolveMediaUrl(item.thumbnail_url || item
 const originalMediaUrl = (item: MediaItem) => resolveMediaUrl(item.url || item.media_url || item.thumbnail_url || "");
 const isVideo = (item: MediaItem) => (item.mime_type || item.content_type || item.type || "").toLowerCase().includes("video");
 
-export const MediaGallery = ({ album, token, onError, onToast, onAlbumUpdated, onSyncState }: MediaGalleryProps) => {
+export const MediaGallery = ({ album, token, userId, onError, onToast, onAlbumUpdated, onSyncState }: MediaGalleryProps) => {
   const [media, setMedia] = useState<MediaItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(false);
@@ -40,6 +41,7 @@ export const MediaGallery = ({ album, token, onError, onToast, onAlbumUpdated, o
   const [saving, setSaving] = useState(false);
   const [liveError, setLiveError] = useState("");
   const [activeMedia, setActiveMedia] = useState<MediaItem | null>(null);
+  const [deleting, setDeleting] = useState(false);
   const uploadRef = useRef<HTMLInputElement>(null);
 
   const refreshMedia = useCallback(async () => {
@@ -125,6 +127,23 @@ export const MediaGallery = ({ album, token, onError, onToast, onAlbumUpdated, o
     }
   };
 
+  const removeActiveMedia = async () => {
+    if (!activeMedia) return;
+    setDeleting(true);
+    onError("");
+    try {
+      await deleteAlbumMedia(album.id, activeMedia.id);
+      setActiveMedia(null);
+      await refreshMedia();
+      await onAlbumUpdated();
+      onToast("Moment deleted.");
+    } catch (deleteError) {
+      onError(deleteError instanceof Error ? deleteError.message : "The moment could not be deleted.");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
   return (
     <section className="media_gallery">
       <div className="album_toolbar">
@@ -157,6 +176,9 @@ export const MediaGallery = ({ album, token, onError, onToast, onAlbumUpdated, o
         <div className="lightbox_scrim" role="dialog" aria-modal="true" aria-label="Shared album media" onMouseDown={(event) => { if (event.target === event.currentTarget) setActiveMedia(null); }}>
           <button className="lightbox_close" aria-label="Close media" onClick={() => setActiveMedia(null)}><X size={21} /></button>
           <AuthenticatedMedia source={originalMediaUrl(activeMedia)} kind={isVideo(activeMedia) ? "video" : "image"} alt={activeMedia.filename || "A shared moment"} />
+          {activeMedia.uploader_id === userId && (
+            <button className="lightbox_delete" disabled={deleting} onClick={() => void removeActiveMedia()}><Trash2 size={16} /> {deleting ? "Deleting…" : "Delete"}</button>
+          )}
           {activeMedia.filename && <span className="lightbox_caption">{activeMedia.filename}</span>}
         </div>
       )}

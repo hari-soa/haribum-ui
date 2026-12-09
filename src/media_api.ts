@@ -10,6 +10,9 @@ export const uploadAlbumMedia = (albumId: string, file: File) => {
   return request<MediaItem | undefined>(`/albums/${encodeURIComponent(albumId)}/media`, { method: "POST", body });
 };
 
+export const deleteAlbumMedia = (albumId: string, mediaId: string) =>
+  request<void>(`/albums/${encodeURIComponent(albumId)}/media/${encodeURIComponent(mediaId)}`, { method: "DELETE" });
+
 export const fetchMediaBlob = async (url: string, signal: AbortSignal) => {
   const token = getStoredToken();
   const response = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {}, signal });
