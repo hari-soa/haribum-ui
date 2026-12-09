@@ -300,7 +300,7 @@ export const AlbumDashboard = ({ user, token, onSignOut }: DashboardProps) => {
                   <span className="album_live"><i /> Live shared album</span>
                 </div>
               </div>
-              <MediaGallery key={selectedAlbum.id} album={selectedAlbum} token={token} onError={setError} onToast={setToast} onAlbumUpdated={refreshDashboard} onSyncState={setSyncState} />
+              <MediaGallery key={selectedAlbum.id} album={selectedAlbum} token={token} userId={user.id} onError={setError} onToast={setToast} onAlbumUpdated={refreshDashboard} onSyncState={setSyncState} />
             </section>
           ) : (
             <section className="albums_home">
