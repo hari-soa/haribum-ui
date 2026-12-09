@@ -3,11 +3,13 @@ import type { Album, Invitation } from "./types";
 
 export const getAlbums = async () => asList<Album>(await request<unknown>("/albums"), "albums");
 
-export const createAlbum = (name: string, memberUsernames: string[]) =>
-  request<Album | undefined>("/albums", {
+export const createAlbum = async (name: string, memberUsernames: string[]) => {
+  const result = await request<{ album: Album }>("/albums", {
     method: "POST",
     body: JSON.stringify({ name, member_usernames: memberUsernames }),
   });
+  return result.album;
+};
 
 export const renameAlbum = (albumId: string, name: string) =>
   request<void>(`/albums/${encodeURIComponent(albumId)}`, {
