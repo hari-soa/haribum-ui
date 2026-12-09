@@ -24,16 +24,21 @@
 .add_media_tile { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; color: var(--muted); border: 1px dashed color-mix(in srgb, var(--muted) 40%, transparent); background: var(--surface); border-radius: 10px; font-size: 10px; }
 .add_media_tile:hover { color: var(--accent); border-color: var(--accent); background: var(--accent-soft); }
 .add_media_tile > span { display: grid; width: 32px; height: 32px; place-items: center; color: var(--accent); background: var(--accent-soft); border-radius: 10px; }
-.lightbox_scrim { position: fixed; z-index: 50; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; background: rgb(0 0 0 / 88%); }
-.lightbox_scrim > img, .lightbox_scrim > video { display: block; max-width: min(92vw, 1200px); max-height: 82vh; object-fit: contain; }
-.lightbox_close { position: absolute; top: 22px; right: 22px; display: grid; width: 40px; height: 40px; place-items: center; color: white; border: 1px solid rgb(255 255 255 / 22%); background: rgb(255 255 255 / 10%); border-radius: 50%; }
+.lightbox_scrim { overflow: auto; position: fixed; z-index: 50; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 20px; background: rgb(0 0 0 / 88%); }
+.lightbox_scrim > img, .lightbox_scrim > video { display: block; max-width: min(92vw, 1200px); max-height: 74vh; max-height: 74dvh; object-fit: contain; }
+.lightbox_close { position: absolute; top: calc(22px + env(safe-area-inset-top)); right: 22px; display: grid; width: 40px; height: 40px; place-items: center; color: white; border: 1px solid rgb(255 255 255 / 22%); background: rgb(255 255 255 / 10%); border-radius: 50%; }
 .lightbox_caption { color: white; font-size: 11px; }
 
 @media (max-width: 1120px) {
   .media_grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+@media (min-width: 1500px) {
+  .media_grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+}
 @media (max-width: 760px) {
   .media_grid { grid-auto-rows: 140px; }
+  .lightbox_scrim { padding: 64px 12px calc(20px + env(safe-area-inset-bottom)); }
+  .lightbox_delete { min-height: 44px; }
 }
 @media (max-width: 480px) {
   .album_toolbar { align-items: flex-start; }

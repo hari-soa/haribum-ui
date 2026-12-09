@@ -1,5 +1,6 @@
 .signin_page {
   min-height: 100vh;
+  min-height: 100dvh;
   display: grid;
   grid-template-columns: minmax(420px, 1fr) minmax(500px, 0.95fr);
   background: var(--surface);
@@ -7,6 +8,7 @@
 .signin_visual {
   position: relative;
   min-height: 100vh;
+  min-height: 100dvh;
   overflow: hidden;
   display: flex;
   flex-direction: column;
@@ -33,7 +35,7 @@
 .visual_dots { display: flex; gap: 7px; margin: 25px auto 0; width: min(100%, 510px); }
 .visual_dots i { width: 6px; height: 6px; border-radius: 50%; background: rgb(255 255 255 / 42%); }
 .visual_dots i:first-child { width: 21px; border-radius: 5px; background: white; }
-.signin_content { min-height: 100vh; display: flex; flex-direction: column; padding: 35px clamp(34px, 6vw, 88px) 25px; background: var(--surface); color: var(--text); }
+.signin_content { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; padding: 35px clamp(34px, 6vw, 88px) 25px; background: var(--surface); color: var(--text); }
 .signin_topbar { display: flex; align-items: center; justify-content: flex-end; min-height: 36px; position: relative; z-index: 2; }
 .mobile_brand { display: none; }
 .signin_theme_actions { display: flex; align-items: center; gap: 7px; }
@@ -94,9 +96,15 @@
   .signin_card { margin: auto; padding: 48px 0; }
 }
 @media (max-width: 480px) {
-  .signin_content { padding: 18px 22px; }
+  .signin_content { padding: calc(18px + env(safe-area-inset-top)) 22px calc(18px + env(safe-area-inset-bottom)); }
+  .theme_picker { padding: 9px 10px; }
+  .provider_button { font-size: 13px; }
   .signin_card h1 { font-size: 39px; }
   .signin_footer { font-size: 10px; }
+}
+@media (min-width: 861px) and (max-height: 700px) {
+  .signin_card { padding: 28px 0; }
+  .visual_mosaic { min-height: 260px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .mosaic_photo, .signin_card { animation: none; }

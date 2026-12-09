@@ -91,7 +91,7 @@ export const SignInPage = ({ onSignIn, onSetUsername, user, error }: SignInPageP
           theme: "outline",
           size: "large",
           shape: "rectangular",
-          width: 320,
+          width: Math.min(320, googleButton.current.clientWidth || 320),
         });
       })
       .catch((loadError: unknown) => setProviderError(loadError instanceof Error ? loadError.message : "Google sign-in is unavailable."));
