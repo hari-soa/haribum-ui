@@ -1,4 +1,4 @@
-.dashboard_shell { min-height: 100vh; display: flex; color: var(--text); background: var(--page); }
+.dashboard_shell { min-height: 100vh; min-height: 100dvh; display: flex; color: var(--text); background: var(--page); }
 .dashboard_sidebar { position: fixed; z-index: 20; inset: 0 auto 0 0; width: 252px; display: flex; flex-direction: column; padding: 27px 15px 14px; border-right: 1px solid var(--line); background: var(--surface); }
 .sidebar_brand { display: flex; align-items: center; gap: 10px; padding: 0 10px 29px; font: 800 20px Manrope, sans-serif; letter-spacing: -1px; }
 .sidebar_brand .brand_mark { width: 30px; height: 30px; border-radius: 10px; }
@@ -33,7 +33,7 @@
 .profile_more { display: grid; width: 29px; height: 29px; flex: 0 0 auto; place-items: center; margin-left: auto; color: var(--muted); border: 0; background: transparent; border-radius: 7px; }
 .profile_more:hover { color: var(--text); background: var(--surface-soft); }
 
-.dashboard_main { min-width: 0; min-height: 100vh; width: calc(100% - 252px); margin-left: 252px; }
+.dashboard_main { min-width: 0; min-height: 100vh; min-height: 100dvh; width: calc(100% - 252px); margin-left: 252px; }
 .dashboard_topbar { position: sticky; z-index: 5; top: 0; display: flex; align-items: center; justify-content: space-between; min-height: 64px; padding: 0 clamp(24px, 4vw, 58px); border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--page) 94%, transparent); backdrop-filter: blur(12px); }
 .breadcrumb { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 11px; }
 .breadcrumb svg { color: color-mix(in srgb, var(--muted) 55%, transparent); }
@@ -103,7 +103,8 @@
 .cover_arrow { position: absolute; right: 10px; bottom: 10px; display: grid; width: 28px; height: 28px; place-items: center; color: white; border: 1px solid rgb(255 255 255 / 40%); background: rgb(31 31 29 / 25%); border-radius: 50%; backdrop-filter: blur(6px); opacity: 0; transform: translateX(-3px); transition: opacity .2s, transform .2s; }
 .album_card:hover .cover_arrow { opacity: 1; transform: translateX(0); }
 .album_card_info { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 68px; padding: 12px 13px; }
-.album_card_info h3 { overflow: hidden; max-width: 180px; margin: 0 0 5px; text-overflow: ellipsis; white-space: nowrap; font: 700 12px Manrope, sans-serif; }
+.album_card_info > div { min-width: 0; }
+.album_card_info h3 { overflow: hidden; max-width: 100%; margin: 0 0 5px; text-overflow: ellipsis; white-space: nowrap; font: 700 12px Manrope, sans-serif; }
 .album_card_info > div > span { display: flex; align-items: center; gap: 5px; color: var(--muted); font-size: 10px; }
 .album_card_count { color: var(--text); font-size: 11px; font-weight: 700; white-space: nowrap; }
 .album_card_count small { color: var(--muted); font-size: 9px; font-weight: 400; }
@@ -120,7 +121,7 @@
 .album_detail_heading { margin-bottom: 31px; }
 .back_to_albums { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 20px; padding: 0; color: var(--muted); border: 0; background: transparent; font-size: 11px; }
 .back_to_albums:hover { color: var(--text); }
-.detail_title_row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.detail_title_row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; }
 .detail_title { display: flex; align-items: center; flex-wrap: wrap; gap: 11px; }
 .detail_title h1 { margin: 0; font: 800 clamp(26px, 3vw, 35px)/1.2 Manrope, sans-serif; letter-spacing: -1.5px; }
 .detail_title > span { padding: 5px 8px; color: var(--accent); background: var(--accent-soft); border-radius: 6px; font: 700 8px Manrope, sans-serif; letter-spacing: .5px; text-transform: uppercase; }
@@ -143,7 +144,7 @@
 .accept_button:disabled, .decline_button:disabled { opacity: .5; }
 
 .modal_scrim { position: fixed; z-index: 40; inset: 0; display: grid; place-items: center; padding: 20px; background: rgb(22 22 20 / 46%); backdrop-filter: blur(5px); }
-.modal_card { position: relative; width: min(100%, 440px); max-height: min(90vh, 760px); overflow: auto; padding: 27px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 17px; box-shadow: 0 24px 70px rgb(0 0 0 / 19%); }
+.modal_card { position: relative; width: min(100%, 440px); max-height: min(90vh, 760px); max-height: min(90dvh, 760px); overflow: auto; padding: 27px; color: var(--text); background: var(--surface); border: 1px solid var(--line); border-radius: 17px; box-shadow: 0 24px 70px rgb(0 0 0 / 19%); }
 .modal_close { position: absolute; top: 17px; right: 17px; display: grid; width: 31px; height: 31px; place-items: center; color: var(--muted); border: 0; background: var(--surface-soft); border-radius: 9px; }
 .modal_icon { display: grid; width: 43px; height: 43px; place-items: center; margin-bottom: 20px; color: var(--accent); background: var(--accent-soft); border-radius: 13px; }
 .modal_card h2 { margin: 7px 0 6px; font: 800 23px Manrope, sans-serif; letter-spacing: -.8px; }
@@ -171,10 +172,22 @@
 .mobile_scrim { display: none; }
 :where(button, input, video):focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 50%, transparent); outline-offset: 3px; }
 
+@media (min-width: 1500px) {
+  .album_grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
 @media (max-width: 1120px) {
   .album_grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 760px) {
+  .dashboard_sidebar { padding-top: calc(27px + env(safe-area-inset-top)); padding-bottom: calc(14px + env(safe-area-inset-bottom)); }
+  .dashboard_topbar { padding-top: env(safe-area-inset-top); }
+  .sidebar_nav > button, .album_nav > button { min-height: 44px; }
+  .icon_button, .help_button, .mobile_menu_button { min-width: 40px; min-height: 40px; }
+  .search_field input, .modal_label > input, .username_modal_input input { font-size: 16px; }
+  .modal_scrim { align-items: end; padding: 12px; }
+  .modal_card { width: 100%; }
+  .toast_message { right: 12px; left: 12px; bottom: calc(16px + env(safe-area-inset-bottom)); max-width: none; }
+  .accept_button, .decline_button { min-height: 40px; }
   .dashboard_sidebar { z-index: 35; width: min(290px, calc(100vw - 55px)); transform: translateX(-101%); transition: transform .22s ease; box-shadow: none; }
   .dashboard_sidebar.sidebar_open { transform: translateX(0); box-shadow: 12px 0 35px rgb(0 0 0 / 15%); }
   .mobile_close { display: grid; place-items: center; }
