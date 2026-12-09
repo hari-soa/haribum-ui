@@ -1,0 +1,78 @@
+@import url("https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  font-family: "DM Sans", sans-serif;
+  color: #252422;
+  background: #f7f7f5;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  --page: #f7f7f5;
+  --surface: #ffffff;
+  --surface-soft: #f0efec;
+  --text: #252422;
+  --muted: #6e6e69;
+  --line: #e9e8e4;
+  --accent: #eb795f;
+  --accent-ink: #a23f2b;
+  --accent-soft: #fff0ec;
+  --danger-ink: #a1372a;
+  --success-ink: #326d4b;
+  --shadow: 0 15px 40px rgb(35 31 27 / 7%);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #171816;
+  --surface: #20211f;
+  --surface-soft: #292a27;
+  --text: #f1f0eb;
+  --muted: #a4a49d;
+  --line: #353632;
+  --accent-ink: #ff9e86;
+  --accent-soft: #3a2925;
+  --danger-ink: #ffaaa0;
+  --success-ink: #91d6aa;
+  --shadow: 0 15px 40px rgb(0 0 0 / 20%);
+}
+
+:root[data-accent="lavender"] { --accent: #9b82d4; --accent-ink: #7050a9; }
+:root[data-accent="mint"] { --accent: #4b9b7a; --accent-ink: #286847; }
+:root[data-accent="blue"] { --accent: #5885d8; --accent-ink: #3c5fa6; }
+:root[data-accent="lavender"][data-theme="dark"] { --accent-ink: #cbb6fa; }
+:root[data-accent="mint"][data-theme="dark"] { --accent-ink: #89d3af; }
+:root[data-accent="blue"][data-theme="dark"] { --accent-ink: #a2bdff; }
+:root[data-accent="lavender"][data-theme="light"] { --accent-soft: #f2edfc; }
+:root[data-accent="mint"][data-theme="light"] { --accent-soft: #eaf5ef; }
+:root[data-accent="blue"][data-theme="light"] { --accent-soft: #edf2fd; }
+:root[data-accent="lavender"][data-theme="dark"] { --accent-soft: #30283e; }
+:root[data-accent="mint"][data-theme="dark"] { --accent-soft: #24352e; }
+:root[data-accent="blue"][data-theme="dark"] { --accent-soft: #242f43; }
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: var(--page); }
+button, input { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; }
+
+.app_loading {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 14px;
+  color: var(--muted);
+}
+.loading_orb {
+  width: 35px;
+  height: 35px;
+  border: 3px solid var(--line);
+  border-top-color: var(--accent);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
