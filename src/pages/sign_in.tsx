@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { FormEvent } from "react";
 import { ArrowRight, Check, ChevronDown, ImagePlus, LockKeyhole, Moon, Sparkles, Sun } from "lucide-react";
 import { ACCENTS, useTheme } from "../theme_context";
+import { isValidUsername } from "../username_rules";
 import type { ProviderName, User } from "../types";
 import "./sign_in.css";
 
@@ -124,8 +125,8 @@ export const SignInPage = ({ onSignIn, onSetUsername, user, error }: SignInPageP
   const submitUsername = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const normalized = username.trim().replace(/^@/, "");
-    if (!/^[a-zA-Z0-9_]{3,24}$/.test(normalized)) {
-      setUsernameError("Use 3–24 letters, numbers, or underscores.");
+    if (!isValidUsername(normalized)) {
+      setUsernameError("Use 3–30 letters, numbers, or underscores.");
       return;
     }
     setSavingUsername(true);
@@ -192,7 +193,7 @@ export const SignInPage = ({ onSignIn, onSetUsername, user, error }: SignInPageP
             <form className="username_form" onSubmit={submitUsername}>
               <label htmlFor="username">Your unique username</label>
               <div className="username_input_wrap"><span>@</span><input id="username" value={username} onChange={(event) => setUsername(event.target.value)} placeholder="yourname" autoComplete="username" autoFocus /></div>
-              <span className="input_hint">3–24 characters · letters, numbers, and _</span>
+              <span className="input_hint">3–30 characters · letters, numbers, and _</span>
               {usernameError && <p className="form_error">{usernameError}</p>}
               <button className="primary_button" type="submit" disabled={savingUsername}>{savingUsername ? "Saving…" : <>Save my username <ArrowRight size={17} /></>}</button>
             </form>
@@ -211,7 +212,7 @@ export const SignInPage = ({ onSignIn, onSetUsername, user, error }: SignInPageP
           )}
 
           {(error || providerError) && <div className="signin_error" role="alert">{providerError || error}</div>}
-          {user?.name && <p className="signed_in_as">Signed in as {user.name}{user.email ? ` · ${user.email}` : ""}</p>}
+          {user?.display_name && <p className="signed_in_as">Signed in as {user.display_name}{user.email ? ` · ${user.email}` : ""}</p>}
         </div>
 
         <footer className="signin_footer">
