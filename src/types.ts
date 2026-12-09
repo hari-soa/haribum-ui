@@ -32,7 +32,9 @@ export type MediaItem = {
   media_url?: string;
   thumbnail_url?: string;
   filename?: string;
+  mime_type?: string;
   content_type?: string;
+  uploader_id?: string;
   type?: string;
   uploaded_by?: User;
   created_at?: string;

@@ -1,4 +1,4 @@
-import { API_BASE_URL, asList, request } from "./api_client";
+import { API_BASE_URL, asList, getStoredToken, request } from "./api_client";
 import type { MediaItem } from "./types";
 
 export const getAlbumMedia = async (albumId: string) =>
@@ -8,6 +8,13 @@ export const uploadAlbumMedia = (albumId: string, file: File) => {
   const body = new FormData();
   body.append("file", file);
   return request<MediaItem | undefined>(`/albums/${encodeURIComponent(albumId)}/media`, { method: "POST", body });
+};
+
+export const fetchMediaBlob = async (url: string, signal: AbortSignal) => {
+  const token = getStoredToken();
+  const response = await fetch(url, { headers: token ? { Authorization: `Bearer ${token}` } : {}, signal });
+  if (!response.ok) throw new Error(`Media unavailable (${response.status})`);
+  return response.blob();
 };
 
 export const streamAlbumEvents = async (
