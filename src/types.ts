@@ -1,7 +1,7 @@
 export type User = {
   id: string;
   username?: string | null;
-  name?: string | null;
+  display_name?: string | null;
   email?: string | null;
   avatar_url?: string | null;
 };

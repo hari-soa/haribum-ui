@@ -3,6 +3,7 @@ import { AlbumDashboard } from "./pages/albums_page";
 import { SignInPage } from "./pages/sign_in";
 import { getStoredToken, saveToken } from "./api_client";
 import { getCurrentUser, signInWithProvider, updateUsername } from "./auth_api";
+import { isProvisionalUsername } from "./username_rules";
 import type { ProviderName, User } from "./types";
 
 const App = () => {
@@ -57,7 +58,7 @@ const App = () => {
     return <SignInPage onSignIn={signIn} error={authError} />;
   }
 
-  return user.username ? (
+  return !isProvisionalUsername(user.username) ? (
     <AlbumDashboard user={user} token={token} onSignOut={signOut} />
   ) : (
     <SignInPage onSetUsername={finishUsername} user={user} error={authError} />

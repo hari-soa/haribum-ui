@@ -233,8 +233,8 @@ export const AlbumDashboard = ({ user, token, onSignOut }: DashboardProps) => {
         </nav>
         <div className="sidebar_bottom">
           <div className="profile_card">
-            {user.avatar_url ? <img className="profile_avatar" src={user.avatar_url} alt="" /> : <span className="profile_avatar profile_initial">{(user.name || user.username || "Y").slice(0, 1).toUpperCase()}</span>}
-            <span className="profile_details"><b>{user.name || user.username}</b><small>@{user.username}</small></span>
+            {user.avatar_url ? <img className="profile_avatar" src={user.avatar_url} alt="" /> : <span className="profile_avatar profile_initial">{(user.display_name || user.username || "Y").slice(0, 1).toUpperCase()}</span>}
+            <span className="profile_details"><b>{user.display_name || user.username}</b><small>@{user.username}</small></span>
             <button className="profile_more" aria-label="Sign out" title="Sign out" onClick={onSignOut}><LogOut size={16} /></button>
           </div>
         </div>
@@ -305,7 +305,7 @@ export const AlbumDashboard = ({ user, token, onSignOut }: DashboardProps) => {
           ) : (
             <section className="albums_home">
               <div className="home_welcome">
-                <div><span className="eyebrow">A LITTLE SPACE FOR YOUR PEOPLE</span><h1>{view === "albums" ? `Your moments, ${user.name?.split(" ")[0] || user.username}.` : "Your shared albums."}</h1><p>Life is better when the good bits are shared.</p></div>
+                <div><span className="eyebrow">A LITTLE SPACE FOR YOUR PEOPLE</span><h1>{view === "albums" ? `Your moments, ${user.display_name?.split(" ")[0] || user.username}.` : "Your shared albums."}</h1><p>Life is better when the good bits are shared.</p></div>
                 <div className="welcome_art" aria-hidden="true"><div className="welcome_sun" /><div className="welcome_hill hill_back" /><div className="welcome_hill hill_front" /><span>♥</span></div>
               </div>
               <div className="home_toolbar">
