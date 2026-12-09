@@ -1,4 +1,4 @@
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:8000").replace(/\/$/, "");
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || "http://localhost:3000").replace(/\/$/, "");
 const TOKEN_STORAGE_KEY = "haribum_access_token";
 
 export const getStoredToken = () => window.localStorage.getItem(TOKEN_STORAGE_KEY);

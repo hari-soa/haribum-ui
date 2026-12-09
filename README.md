@@ -6,7 +6,7 @@ Haribum is a responsive React and Tailwind frontend for private shared photo and
 
 1. Install Node.js 20 or later.
 2. Copy `.env.example` to `.env.local`.
-3. Set `VITE_API_BASE_URL` to the backend URL. The local default is `http://localhost:8000`.
+3. Set `VITE_API_BASE_URL` to the backend URL. The local default is `http://localhost:3000`.
 4. Add provider credentials as described below, then run `npm install` and `npm run dev`.
 
 The UI shows the API connection error when the backend is unavailable. Access tokens are stored in browser local storage so a user can return on the same device; sign in again on another device to retrieve their account data.
