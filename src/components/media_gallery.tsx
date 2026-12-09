@@ -5,6 +5,7 @@ import {
 import { API_BASE_URL } from "../api_client";
 import { getAlbumMedia, streamAlbumEvents, uploadAlbumMedia } from "../media_api";
 import type { Album, MediaItem } from "../types";
+import { AuthenticatedMedia } from "./authenticated_media";
 import { EmptyState } from "./empty_state";
 import "./media_gallery.css";
 
@@ -29,7 +30,7 @@ const resolveMediaUrl = (source: string) => {
 };
 const mediaUrl = (item: MediaItem) => resolveMediaUrl(item.thumbnail_url || item.url || item.media_url || "");
 const originalMediaUrl = (item: MediaItem) => resolveMediaUrl(item.url || item.media_url || item.thumbnail_url || "");
-const isVideo = (item: MediaItem) => (item.content_type || item.type || "").toLowerCase().includes("video");
+const isVideo = (item: MediaItem) => (item.mime_type || item.content_type || item.type || "").toLowerCase().includes("video");
 
 export const MediaGallery = ({ album, token, onError, onToast, onAlbumUpdated, onSyncState }: MediaGalleryProps) => {
   const [media, setMedia] = useState<MediaItem[]>([]);
@@ -142,7 +143,7 @@ export const MediaGallery = ({ album, token, onError, onToast, onAlbumUpdated, o
         <div className="media_grid">
           {media.map((item, index) => (
             <button className={`media_tile media_tile_${index % 6}`} key={item.id} onClick={() => setActiveMedia(item)} aria-label={`Open ${item.filename || (isVideo(item) ? "video" : "photo")}`}>
-              {mediaUrl(item) ? <img src={mediaUrl(item)} alt={item.filename || "A shared moment"} loading="lazy" /> : <span className="media_placeholder"><ImagePlus size={25} /></span>}
+              <AuthenticatedMedia source={mediaUrl(item)} kind="image" alt={item.filename || "A shared moment"} fallback={<span className="media_placeholder"><ImagePlus size={25} /></span>} />
               {isVideo(item) && <span className="video_marker"><Video size={14} fill="currentColor" /></span>}
               {item.uploaded_by?.username && <span className="media_credit">@{item.uploaded_by.username}</span>}
             </button>
@@ -155,7 +156,7 @@ export const MediaGallery = ({ album, token, onError, onToast, onAlbumUpdated, o
       {activeMedia && (
         <div className="lightbox_scrim" role="dialog" aria-modal="true" aria-label="Shared album media" onMouseDown={(event) => { if (event.target === event.currentTarget) setActiveMedia(null); }}>
           <button className="lightbox_close" aria-label="Close media" onClick={() => setActiveMedia(null)}><X size={21} /></button>
-          {isVideo(activeMedia) ? <video src={originalMediaUrl(activeMedia)} controls autoPlay /> : <img src={originalMediaUrl(activeMedia)} alt={activeMedia.filename || "A shared moment"} />}
+          <AuthenticatedMedia source={originalMediaUrl(activeMedia)} kind={isVideo(activeMedia) ? "video" : "image"} alt={activeMedia.filename || "A shared moment"} />
           {activeMedia.filename && <span className="lightbox_caption">{activeMedia.filename}</span>}
         </div>
       )}
