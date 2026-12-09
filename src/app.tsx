@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlbumDashboard } from "./pages/albums_page";
 import { SignInPage } from "./pages/sign_in";
-import { getCurrentUser, getStoredToken, saveToken, signInWithProvider, updateUsername } from "./api";
+import { getStoredToken, saveToken } from "./api_client";
+import { getCurrentUser, signInWithProvider, updateUsername } from "./auth_api";
 import type { ProviderName, User } from "./types";
 
 const App = () => {
