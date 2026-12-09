@@ -1,0 +1,67 @@
+import { useCallback, useEffect, useState } from "react";
+import { AlbumDashboard } from "./pages/albums_page";
+import { SignInPage } from "./pages/sign_in";
+import { getStoredToken, saveToken } from "./api_client";
+import { getCurrentUser, signInWithProvider, updateUsername } from "./auth_api";
+import type { ProviderName, User } from "./types";
+
+const App = () => {
+  const [user, setUser] = useState<User | null>(null);
+  const [token, setToken] = useState<string | null>(() => getStoredToken());
+  const [loading, setLoading] = useState(Boolean(getStoredToken()));
+  const [authError, setAuthError] = useState("");
+
+  useEffect(() => {
+    if (!token) return;
+    getCurrentUser()
+      .then(setUser)
+      .catch((error: unknown) => {
+        saveToken(null);
+        setToken(null);
+        setAuthError(error instanceof Error ? error.message : "Your session has expired. Please sign in again.");
+      })
+      .finally(() => setLoading(false));
+  }, [token]);
+
+  const signIn = useCallback(async (provider: ProviderName, idToken: string) => {
+    setAuthError("");
+    try {
+      const result = await signInWithProvider(provider, idToken);
+      const accessToken = result.access_token || result.token;
+      if (!accessToken) throw new Error("The API did not return an access token.");
+      saveToken(accessToken);
+      setToken(accessToken);
+      setUser(result.user || (await getCurrentUser()));
+    } catch (error) {
+      setAuthError(error instanceof Error ? error.message : "Sign-in failed. Please try again.");
+    }
+  }, []);
+
+  const finishUsername = useCallback(async (username: string) => {
+    await updateUsername(username);
+    const updatedUser = await getCurrentUser();
+    setUser(updatedUser);
+  }, []);
+
+  const signOut = () => {
+    saveToken(null);
+    setToken(null);
+    setUser(null);
+  };
+
+  if (loading) {
+    return <main className="app_loading min-h-screen"><div className="loading_orb" /><p>Finding your albums…</p></main>;
+  }
+
+  if (!token || !user) {
+    return <SignInPage onSignIn={signIn} error={authError} />;
+  }
+
+  return user.username ? (
+    <AlbumDashboard user={user} token={token} onSignOut={signOut} />
+  ) : (
+    <SignInPage onSetUsername={finishUsername} user={user} error={authError} />
+  );
+};
+
+export default App;
