@@ -11,7 +11,58 @@ import {
 } from "lucide-react";
 import { ACCENTS, useTheme } from "../context/theme_context";
 import { isValidUsername } from "../utils/username_rules";
-import "../styles/sign_in.css";
+import {
+  BRAND,
+  BRAND_MARK,
+  EYEBROW,
+  FOOTER_HEART,
+  FOOTER_NOTE,
+  FORM_ERROR,
+  GOOGLE_BUTTON_MOUNT,
+  GOOGLE_BUTTON_WRAP,
+  GOOGLE_DISABLED,
+  INPUT_HINT,
+  MOBILE_BRAND,
+  MOSAIC_NOTE,
+  MOSAIC_PHOTO,
+  MOSAIC_PHOTO_LABEL,
+  PROVIDER_ACTIONS,
+  PROVIDER_BUTTON,
+  PROVIDER_SETUP,
+  SIGNED_IN_AS,
+  SIGNIN_CARD,
+  SIGNIN_CONTENT,
+  SIGNIN_ERROR,
+  SIGNIN_FOOTER,
+  SIGNIN_INTRO,
+  SIGNIN_PAGE,
+  SIGNIN_TERMS,
+  SIGNIN_TITLE,
+  SIGNIN_TOPBAR,
+  SIGNIN_VISUAL,
+  SUBMIT_BUTTON,
+  THEME_ACTIONS,
+  THEME_COLOR_DOT,
+  THEME_MENU,
+  THEME_MENU_CHECK,
+  THEME_MENU_ITEM,
+  THEME_MODE_BUTTON,
+  THEME_PICKER,
+  THEME_PICKER_WRAP,
+  USERNAME_AT,
+  USERNAME_FORM,
+  USERNAME_INPUT,
+  USERNAME_INPUT_WRAP,
+  USERNAME_LABEL,
+  VISUAL_CAPTION,
+  VISUAL_CAPTION_TEXT,
+  VISUAL_CAPTION_TITLE,
+  VISUAL_DOT,
+  VISUAL_DOT_ACTIVE,
+  VISUAL_DOTS,
+  VISUAL_MOSAIC,
+} from "../styles/sign_in_styles";
+
 const GOOGLE_CLIENT_ID = import.meta.env.VITE_GOOGLE_CLIENT_ID;
 const APPLE_CLIENT_ID = import.meta.env.VITE_APPLE_CLIENT_ID;
 const APPLE_REDIRECT_URI =
@@ -48,6 +99,40 @@ const loadScript = (source) =>
     };
     document.head.appendChild(script);
   });
+
+const MOSAIC_PHOTOS = [
+  {
+    key: "one",
+    label: "the good days",
+    image: "photo-1470770841072-f978cf4d019e?auto=format&fit=crop&w=800&q=85",
+    className:
+      "top-[6%] left-[6%] w-[51%] h-[57%] rounded-[17px_17px_17px_42px] -rotate-[5deg]",
+  },
+  {
+    key: "two",
+    label: "",
+    image: "photo-1530103862676-de8c9debad1d?auto=format&fit=crop&w=600&q=85",
+    className:
+      "top-[18%] right-[3%] w-[40%] h-[48%] rounded-[18px_48px_18px_18px] rotate-[7deg] [animation-delay:.12s,1.12s]",
+  },
+  {
+    key: "three",
+    label: "summer '24",
+    image: "photo-1511895426328-dc8714191300?auto=format&fit=crop&w=700&q=85",
+    className:
+      "bottom-[5%] left-[17%] w-[42%] h-[40%] rounded-[19px_19px_47px_19px] rotate-[4deg] [animation-delay:.2s,1.2s]",
+  },
+  {
+    key: "four",
+    label: "",
+    image: "photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=600&q=85",
+    className:
+      "bottom-[4%] right-[5%] w-[36%] h-[36%] rounded-[47px_18px_18px_18px] -rotate-[6deg] [animation-delay:.28s,1.28s]",
+  },
+];
+
+const UNSPLASH_BASE_URL = "https://images.unsplash.com/";
+
 export const SignInPage = ({ onSignIn, onSetUsername, user, error }) => {
   const googleButton = useRef(null);
   const [providerError, setProviderError] = useState("");
@@ -58,6 +143,7 @@ export const SignInPage = ({ onSignIn, onSetUsername, user, error }) => {
   const [themeOpen, setThemeOpen] = useState(false);
   const { mode, accent, setAccent, toggleMode } = useTheme();
   const needsUsername = Boolean(onSetUsername);
+
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID || !googleButton.current || !onSignIn) return;
     let active = true;
@@ -89,6 +175,7 @@ export const SignInPage = ({ onSignIn, onSetUsername, user, error }) => {
       active = false;
     };
   }, [onSignIn]);
+
   const handleAppleSignIn = async () => {
     if (!APPLE_CLIENT_ID || !onSignIn) return;
     setProviderError("");
@@ -117,6 +204,7 @@ export const SignInPage = ({ onSignIn, onSetUsername, user, error }) => {
       setProviderBusy(false);
     }
   };
+
   const submitUsername = async (event) => {
     event.preventDefault();
     const normalized = username.trim().replace(/^@/, "");
@@ -138,29 +226,37 @@ export const SignInPage = ({ onSignIn, onSetUsername, user, error }) => {
       setSavingUsername(false);
     }
   };
+
+  const accentColor = ACCENTS.find((item) => item.name === accent)?.value;
+
   return (
-    <main className="signin_page min-h-screen">
-      <section className="signin_visual">
-        <div className="signin_brand">
-          <span className="brand_mark">
+    <main className={SIGNIN_PAGE}>
+      <section className={SIGNIN_VISUAL}>
+        <div className={BRAND}>
+          <span className={BRAND_MARK}>
             <ImagePlus size={19} strokeWidth={2.2} />
           </span>
           <span>haribum</span>
         </div>
         <div
-          className="visual_mosaic"
+          className={VISUAL_MOSAIC}
           role="img"
           aria-label="A collection of shared travel and family photos"
         >
-          <div className="mosaic_photo photo_one">
-            <span>the good days</span>
-          </div>
-          <div className="mosaic_photo photo_two" />
-          <div className="mosaic_photo photo_three">
-            <span>summer '24</span>
-          </div>
-          <div className="mosaic_photo photo_four" />
-          <div className="mosaic_note">
+          {MOSAIC_PHOTOS.map((photo) => (
+            <div
+              key={photo.key}
+              className={`${MOSAIC_PHOTO} ${photo.className}`}
+              style={{
+                backgroundImage: `url(${UNSPLASH_BASE_URL}${photo.image})`,
+              }}
+            >
+              {photo.label && (
+                <span className={MOSAIC_PHOTO_LABEL}>{photo.label}</span>
+              )}
+            </div>
+          ))}
+          <div className={MOSAIC_NOTE}>
             <Sparkles size={16} />
             <span>
               little moments,
@@ -169,33 +265,35 @@ export const SignInPage = ({ onSignIn, onSetUsername, user, error }) => {
             </span>
           </div>
         </div>
-        <div className="visual_caption">
-          <p>
+        <div className={VISUAL_CAPTION}>
+          <p className={VISUAL_CAPTION_TITLE}>
             Some moments are too good
             <br />
             to keep to yourself.
           </p>
-          <span>Make a place for them. Bring your people.</span>
+          <span className={VISUAL_CAPTION_TEXT}>
+            Make a place for them. Bring your people.
+          </span>
         </div>
-        <div className="visual_dots">
-          <i />
-          <i />
-          <i />
-          <i />
+        <div className={VISUAL_DOTS}>
+          <i className={VISUAL_DOT_ACTIVE} />
+          <i className={VISUAL_DOT} />
+          <i className={VISUAL_DOT} />
+          <i className={VISUAL_DOT} />
         </div>
       </section>
 
-      <section className="signin_content">
-        <div className="signin_topbar">
-          <div className="mobile_brand">
-            <span className="brand_mark">
+      <section className={SIGNIN_CONTENT}>
+        <div className={SIGNIN_TOPBAR}>
+          <div className={MOBILE_BRAND}>
+            <span className={BRAND_MARK}>
               <ImagePlus size={17} />
             </span>
             haribum
           </div>
-          <div className="signin_theme_actions">
+          <div className={THEME_ACTIONS}>
             <button
-              className="theme_mode_picker"
+              className={THEME_MODE_BUTTON}
               onClick={toggleMode}
               title={
                 mode === "light"
@@ -205,38 +303,37 @@ export const SignInPage = ({ onSignIn, onSetUsername, user, error }) => {
             >
               {mode === "light" ? <Moon size={16} /> : <Sun size={16} />}
             </button>
-            <div className="theme_picker_wrap">
+            <div className={THEME_PICKER_WRAP}>
               <button
-                className="theme_picker"
+                className={THEME_PICKER}
                 onClick={() => setThemeOpen(!themeOpen)}
                 aria-expanded={themeOpen}
               >
                 <span
-                  className="theme_color_dot"
-                  style={{
-                    backgroundColor: ACCENTS.find(
-                      (item) => item.name === accent,
-                    )?.value,
-                  }}
+                  className={THEME_COLOR_DOT}
+                  style={{ backgroundColor: accentColor }}
                 />
                 Customize <ChevronDown size={15} />
               </button>
               {themeOpen && (
-                <div className="theme_menu">
+                <div className={THEME_MENU}>
                   {ACCENTS.map((item) => (
                     <button
                       key={item.name}
+                      className={THEME_MENU_ITEM}
                       onClick={() => {
                         setAccent(item.name);
                         setThemeOpen(false);
                       }}
                     >
                       <span
-                        className="theme_color_dot"
+                        className={THEME_COLOR_DOT}
                         style={{ backgroundColor: item.value }}
                       />
                       {item.name}
-                      {item.name === accent && <Check size={14} />}
+                      {item.name === accent && (
+                        <Check size={14} className={THEME_MENU_CHECK} />
+                      )}
                     </button>
                   ))}
                 </div>
@@ -245,11 +342,11 @@ export const SignInPage = ({ onSignIn, onSetUsername, user, error }) => {
           </div>
         </div>
 
-        <div className="signin_card">
-          <span className="eyebrow">
+        <div className={SIGNIN_CARD}>
+          <span className={EYEBROW}>
             {needsUsername ? "ONE LAST THING" : "YOUR PEOPLE, YOUR MOMENTS"}
           </span>
-          <h1>
+          <h1 className={SIGNIN_TITLE}>
             {needsUsername ? (
               "Pick your username"
             ) : (
@@ -260,19 +357,22 @@ export const SignInPage = ({ onSignIn, onSetUsername, user, error }) => {
               </>
             )}
           </h1>
-          <p className="signin_intro">
+          <p className={SIGNIN_INTRO}>
             {needsUsername
               ? "Your friends can use it to invite you to their shared albums."
               : "Shared albums for all the life happening in between."}
           </p>
 
           {needsUsername ? (
-            <form className="username_form" onSubmit={submitUsername}>
-              <label htmlFor="username">Your unique username</label>
-              <div className="username_input_wrap">
-                <span>@</span>
+            <form className={USERNAME_FORM} onSubmit={submitUsername}>
+              <label className={USERNAME_LABEL} htmlFor="username">
+                Your unique username
+              </label>
+              <div className={USERNAME_INPUT_WRAP}>
+                <span className={USERNAME_AT}>@</span>
                 <input
                   id="username"
+                  className={USERNAME_INPUT}
                   value={username}
                   onChange={(event) => setUsername(event.target.value)}
                   placeholder="yourname"
@@ -280,12 +380,12 @@ export const SignInPage = ({ onSignIn, onSetUsername, user, error }) => {
                   autoFocus
                 />
               </div>
-              <span className="input_hint">
+              <span className={INPUT_HINT}>
                 3–30 characters · letters, numbers, and _
               </span>
-              {usernameError && <p className="form_error">{usernameError}</p>}
+              {usernameError && <p className={FORM_ERROR}>{usernameError}</p>}
               <button
-                className="primary_button"
+                className={SUBMIT_BUTTON}
                 type="submit"
                 disabled={savingUsername}
               >
@@ -299,19 +399,22 @@ export const SignInPage = ({ onSignIn, onSetUsername, user, error }) => {
               </button>
             </form>
           ) : (
-            <div className="provider_actions">
-              <div className="google_button_wrap">
+            <div className={PROVIDER_ACTIONS}>
+              <div className={GOOGLE_BUTTON_WRAP}>
                 {GOOGLE_CLIENT_ID ? (
-                  <div ref={googleButton} className="google_button_mount" />
+                  <div ref={googleButton} className={GOOGLE_BUTTON_MOUNT} />
                 ) : (
-                  <button className="provider_button google_disabled" disabled>
+                  <button
+                    className={`${PROVIDER_BUTTON} ${GOOGLE_DISABLED}`}
+                    disabled
+                  >
                     <GoogleMark />
                     Continue with Google
                   </button>
                 )}
               </div>
               <button
-                className="provider_button"
+                className={PROVIDER_BUTTON}
                 onClick={handleAppleSignIn}
                 disabled={!APPLE_CLIENT_ID || !onSignIn || providerBusy}
               >
@@ -319,48 +422,49 @@ export const SignInPage = ({ onSignIn, onSetUsername, user, error }) => {
                 {providerBusy ? "Connecting to Apple…" : "Continue with Apple"}
               </button>
               {!GOOGLE_CLIENT_ID && (
-                <p className="provider_setup">
+                <p className={PROVIDER_SETUP}>
                   <LockKeyhole size={13} /> Google sign-in needs a configured
                   client ID.
                 </p>
               )}
               {!APPLE_CLIENT_ID && (
-                <p className="provider_setup">
+                <p className={PROVIDER_SETUP}>
                   <LockKeyhole size={13} /> Apple sign-in needs a configured
                   service ID.
                 </p>
               )}
-              <p className="signin_terms">
+              <p className={SIGNIN_TERMS}>
                 Only invited members can see your shared albums.
               </p>
             </div>
           )}
 
           {(error || providerError) && (
-            <div className="signin_error" role="alert">
+            <div className={SIGNIN_ERROR} role="alert">
               {providerError || error}
             </div>
           )}
           {user?.display_name && (
-            <p className="signed_in_as">
+            <p className={SIGNED_IN_AS}>
               Signed in as {user.display_name}
               {user.email ? ` · ${user.email}` : ""}
             </p>
           )}
         </div>
 
-        <footer className="signin_footer">
-          <span>
+        <footer className={SIGNIN_FOOTER}>
+          <span className={FOOTER_NOTE}>
             <LockKeyhole size={14} /> Private by nature
           </span>
           <span>
-            Made for your inner circle <span className="footer_heart">♥</span>
+            Made for your inner circle <span className={FOOTER_HEART}>♥</span>
           </span>
         </footer>
       </section>
     </main>
   );
 };
+
 const GoogleMark = () => (
   <svg aria-hidden="true" viewBox="0 0 48 48" width="19" height="19">
     <path
