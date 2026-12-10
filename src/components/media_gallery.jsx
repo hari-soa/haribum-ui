@@ -9,7 +9,9 @@ import {
 } from "../services/media_api";
 import { AuthenticatedMedia } from "./authenticated_media";
 import { EmptyState } from "./empty_state";
-import "../styles/media_gallery.css";
+import { LOADING_ORB } from "../styles/app_styles";
+import { PRIMARY_BUTTON, SECONDARY_BUTTON } from "../styles/button_styles";
+import * as STYLES from "../styles/media_gallery_styles";
 const resolveMediaUrl = (source) => {
   if (!source) return "";
   try {
@@ -167,17 +169,23 @@ export const MediaGallery = ({
     }
   };
   return (
-    <section className="media_gallery">
-      <div className="album_toolbar">
+    <section>
+      <div className={STYLES.GALLERY_TOOLBAR}>
         <div>
-          <h2>
-            All moments <span>{media.length}</span>
+          <h2 className={STYLES.GALLERY_TITLE}>
+            All moments{" "}
+            <span className={STYLES.GALLERY_COUNT}>{media.length}</span>
           </h2>
-          <p>Every memory, together in one place.</p>
+          <p className={STYLES.GALLERY_SUBTITLE}>
+            Every memory, together in one place.
+          </p>
         </div>
-        <label className={`upload_button ${saving ? "button_busy" : ""}`}>
+        <label
+          className={`${STYLES.UPLOAD_BUTTON} ${saving ? STYLES.UPLOAD_BUSY : ""}`}
+        >
           <Upload size={16} /> {saving ? "Adding…" : "Add moments"}
           <input
+            className={STYLES.UPLOAD_INPUT}
             ref={uploadRef}
             type="file"
             accept="image/*,video/*"
@@ -188,30 +196,30 @@ export const MediaGallery = ({
         </label>
       </div>
       {liveError && (
-        <p className="live_notice" role="status">
-          <span /> {liveError}
+        <p className={STYLES.LIVE_NOTICE} role="status">
+          <span className={STYLES.LIVE_NOTICE_DOT} /> {liveError}
         </p>
       )}
       {loading ? (
-        <div className="media_loading">
-          <span className="loading_orb" />
+        <div className={STYLES.GALLERY_LOADING}>
+          <span className={LOADING_ORB} />
           <p>Finding shared moments…</p>
         </div>
       ) : loadError ? (
-        <div className="media_load_error" role="status">
+        <div className={STYLES.GALLERY_LOAD_ERROR} role="status">
           <p>Shared moments couldn’t load just now.</p>
           <button
-            className="secondary_button"
+            className={SECONDARY_BUTTON}
             onClick={() => setReloadKey((key) => key + 1)}
           >
             Try again
           </button>
         </div>
       ) : media.length ? (
-        <div className="media_grid">
+        <div className={STYLES.MEDIA_GRID}>
           {media.map((item, index) => (
             <button
-              className={`media_tile media_tile_${index % 6}`}
+              className={`${STYLES.MEDIA_TILE} ${index % 6 === 0 ? STYLES.MEDIA_TILE_TALL : ""} ${index % 6 === 3 ? STYLES.MEDIA_TILE_WIDE : ""}`}
               key={item.id}
               onClick={() => setActiveMedia(item)}
               aria-label={`Open ${item.filename || (isVideo(item) ? "video" : "photo")}`}
@@ -219,30 +227,31 @@ export const MediaGallery = ({
               <AuthenticatedMedia
                 source={mediaUrl(item)}
                 kind="image"
+                className={STYLES.MEDIA_TILE_IMAGE}
                 alt={item.filename || "A shared moment"}
                 fallback={
-                  <span className="media_placeholder">
+                  <span className={STYLES.MEDIA_PLACEHOLDER}>
                     <ImagePlus size={25} />
                   </span>
                 }
               />
               {isVideo(item) && (
-                <span className="video_marker">
+                <span className={STYLES.VIDEO_MARKER}>
                   <Video size={14} fill="currentColor" />
                 </span>
               )}
               {item.uploaded_by?.username && (
-                <span className="media_credit">
+                <span className={STYLES.MEDIA_CREDIT}>
                   @{item.uploaded_by.username}
                 </span>
               )}
             </button>
           ))}
           <button
-            className="add_media_tile"
+            className={STYLES.ADD_MEDIA_TILE}
             onClick={() => uploadRef.current?.click()}
           >
-            <span>
+            <span className={STYLES.ADD_MEDIA_ICON}>
               <Plus size={20} />
             </span>
             <b>Add a moment</b>
@@ -255,7 +264,7 @@ export const MediaGallery = ({
           body="Add the first photo or video and let everyone in the album enjoy it."
           action={
             <button
-              className="primary_button"
+              className={PRIMARY_BUTTON}
               onClick={() => uploadRef.current?.click()}
             >
               <Upload size={16} /> Add the first moment
@@ -265,7 +274,7 @@ export const MediaGallery = ({
       )}
       {activeMedia && (
         <div
-          className="lightbox_scrim"
+          className={STYLES.LIGHTBOX_SCRIM}
           role="dialog"
           aria-modal="true"
           aria-label="Shared album media"
@@ -274,7 +283,7 @@ export const MediaGallery = ({
           }}
         >
           <button
-            className="lightbox_close"
+            className={STYLES.LIGHTBOX_CLOSE}
             aria-label="Close media"
             onClick={() => setActiveMedia(null)}
           >
@@ -283,11 +292,12 @@ export const MediaGallery = ({
           <AuthenticatedMedia
             source={originalMediaUrl(activeMedia)}
             kind={isVideo(activeMedia) ? "video" : "image"}
+            className={STYLES.LIGHTBOX_MEDIA}
             alt={activeMedia.filename || "A shared moment"}
           />
           {activeMedia.uploader_id === userId && (
             <button
-              className="lightbox_delete"
+              className={STYLES.LIGHTBOX_DELETE}
               disabled={deleting}
               onClick={() => void removeActiveMedia()}
             >
@@ -295,7 +305,9 @@ export const MediaGallery = ({
             </button>
           )}
           {activeMedia.filename && (
-            <span className="lightbox_caption">{activeMedia.filename}</span>
+            <span className={STYLES.LIGHTBOX_CAPTION}>
+              {activeMedia.filename}
+            </span>
           )}
         </div>
       )}
