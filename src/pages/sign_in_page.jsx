@@ -4,7 +4,6 @@ import {
   Check,
   ChevronDown,
   ImagePlus,
-  LockKeyhole,
   Moon,
   Sparkles,
   Sun,
@@ -16,7 +15,6 @@ import {
   BRAND_MARK,
   EYEBROW,
   FOOTER_HEART,
-  FOOTER_NOTE,
   FORM_ERROR,
   GOOGLE_BUTTON_MOUNT,
   GOOGLE_BUTTON_WRAP,
@@ -28,7 +26,6 @@ import {
   MOSAIC_PHOTO_LABEL,
   PROVIDER_ACTIONS,
   PROVIDER_BUTTON,
-  PROVIDER_SETUP,
   SIGNED_IN_AS,
   SIGNIN_CARD,
   SIGNIN_CONTENT,
@@ -36,7 +33,6 @@ import {
   SIGNIN_FOOTER,
   SIGNIN_INTRO,
   SIGNIN_PAGE,
-  SIGNIN_TERMS,
   SIGNIN_TITLE,
   SIGNIN_TOPBAR,
   SIGNIN_VISUAL,
@@ -421,21 +417,6 @@ export const SignInPage = ({ onSignIn, onSetUsername, user, error }) => {
                 <AppleMark />
                 {providerBusy ? "Connecting to Apple…" : "Continue with Apple"}
               </button>
-              {!GOOGLE_CLIENT_ID && (
-                <p className={PROVIDER_SETUP}>
-                  <LockKeyhole size={13} /> Google sign-in needs a configured
-                  client ID.
-                </p>
-              )}
-              {!APPLE_CLIENT_ID && (
-                <p className={PROVIDER_SETUP}>
-                  <LockKeyhole size={13} /> Apple sign-in needs a configured
-                  service ID.
-                </p>
-              )}
-              <p className={SIGNIN_TERMS}>
-                Only invited members can see your shared albums.
-              </p>
             </div>
           )}
 
@@ -453,9 +434,6 @@ export const SignInPage = ({ onSignIn, onSetUsername, user, error }) => {
         </div>
 
         <footer className={SIGNIN_FOOTER}>
-          <span className={FOOTER_NOTE}>
-            <LockKeyhole size={14} /> Private by nature
-          </span>
           <span>
             Made for your inner circle <span className={FOOTER_HEART}>♥</span>
           </span>

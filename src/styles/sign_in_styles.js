@@ -56,9 +56,6 @@ export const GOOGLE_BUTTON_WRAP = "min-h-[51px] overflow-hidden rounded-xl";
 export const GOOGLE_BUTTON_MOUNT =
   "w-full min-h-[51px] flex items-center [&>div]:!w-full";
 export const GOOGLE_DISABLED = "bg-soft";
-export const PROVIDER_SETUP =
-  "flex items-center gap-[7px] mx-px -mt-1 text-muted text-[11px]";
-export const SIGNIN_TERMS = "mt-[17px] text-center text-muted text-[11px]";
 export const SIGNIN_ERROR =
   "mt-[15px] px-3 py-[11px] text-danger-ink bg-accent-soft rounded-[9px] text-xs";
 export const FORM_ERROR =
@@ -75,6 +72,5 @@ export const INPUT_HINT = "text-muted text-[11px]";
 export const SUBMIT_BUTTON =
   "flex items-center justify-center gap-2 min-h-[49px] mt-[9px] text-[#111] border-0 bg-accent rounded-[11px] text-[13px] font-bold transition hover:enabled:brightness-95 disabled:opacity-60";
 export const SIGNIN_FOOTER =
-  "flex justify-between gap-[15px] text-muted text-[11px] max-phone:text-[10px]";
-export const FOOTER_NOTE = "flex items-center gap-1.5";
+  "flex justify-end gap-[15px] text-muted text-[11px] max-phone:text-[10px]";
 export const FOOTER_HEART = "text-accent";
