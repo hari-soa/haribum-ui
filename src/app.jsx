@@ -7,6 +7,7 @@ import {
   signInWithProvider,
   updateUsername,
 } from "./services/auth_api";
+import { APP_LOADING, LOADING_ORB } from "./styles/app_styles";
 import { isProvisionalUsername } from "./utils/username_rules";
 const App = () => {
   const [user, setUser] = useState(null);
@@ -58,8 +59,8 @@ const App = () => {
   };
   if (loading) {
     return (
-      <main className="app_loading min-h-screen">
-        <div className="loading_orb" />
+      <main className={APP_LOADING}>
+        <div className={LOADING_ORB} />
         <p>Finding your albums…</p>
       </main>
     );

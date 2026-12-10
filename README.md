@@ -19,6 +19,15 @@ Google sign-in requires a Google OAuth web client ID in `VITE_GOOGLE_CLIENT_ID`.
 
 The frontend expects the backend contract for `/auth`, `/albums`, `/invitations`, and `/albums/{album_id}/media` described by the API implementation. Authenticated requests use a bearer token. Album live updates use an authenticated Server-Sent Events stream from `/albums/{album_id}/events`. Media uploads are sent as multipart form data with a `file` field.
 
+## Project structure
+
+- `src/pages`: one file per page.
+- `src/components`: reusable parts, grouped as `layout`, `modals` and `common`.
+- `src/styles`: one JavaScript file per page or component. Each exports Tailwind class strings as `UPPER_SNAKE_CASE` constants, plus `theme_styles.js` for the theme tokens.
+- `src/services`: API calls. `src/context`: React context. `src/utils`: small helpers.
+
+Files use `snake_case` names, and functions are written as `const` arrow functions.
+
 ## Themes
 
-The light theme is the default. Users can switch between light and dark mode and choose a coral, lavender, mint, or blue accent. Theme preferences are stored locally in the browser.
+The light theme is the default; its tokens live in `src/styles/theme_styles.js` and are applied by the theme provider. Users can switch between light and dark mode and choose a coral, lavender, mint, or blue accent. Theme preferences are stored locally in the browser.

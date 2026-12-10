@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { fetchMediaBlob } from "../services/media_api";
+
 export const AuthenticatedMedia = ({
   source,
   kind,
@@ -9,6 +10,7 @@ export const AuthenticatedMedia = ({
 }) => {
   const [objectUrl, setObjectUrl] = useState("");
   const [failed, setFailed] = useState(false);
+
   useEffect(() => {
     if (!source) return;
     const controller = new AbortController();
@@ -28,6 +30,7 @@ export const AuthenticatedMedia = ({
       setObjectUrl("");
     };
   }, [source]);
+
   if (failed || !source) return <>{fallback}</>;
   if (!objectUrl) return null;
   return kind === "video" ? (

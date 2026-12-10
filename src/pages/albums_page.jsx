@@ -3,22 +3,14 @@ import {
   ArrowDownLeft,
   ArrowLeft,
   ArrowRight,
-  Bell,
-  Check,
-  ChevronRight,
   CircleHelp,
   Clock3,
   ImagePlus,
   Images,
-  LogOut,
-  Menu,
-  Moon,
   Pencil,
   Plus,
   Search,
   Send,
-  Settings2,
-  Sun,
   UserRoundPlus,
   Users,
   X,
@@ -31,27 +23,26 @@ import {
   renameAlbum,
   respondToInvitation,
 } from "../services/albums_api";
-import { ACCENTS, useTheme } from "../context/theme_context";
 import { EmptyState } from "../components/empty_state";
 import { MediaGallery } from "../components/media_gallery";
-import "../styles/albums_page.css";
-const SIDEBAR_CLASSES = "dashboard_sidebar";
-const formatDate = (value) => {
-  if (!value) return "Recently";
-  const date = new Date(value);
-  if (Number.isNaN(date.getTime())) return "Recently";
-  return new Intl.DateTimeFormat("en", {
-    month: "short",
-    day: "numeric",
-  }).format(date);
-};
-const albumInitials = (name) =>
-  name
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((part) => part[0])
-    .join("")
-    .toUpperCase();
+import { Sidebar } from "../components/layout/sidebar";
+import { Topbar } from "../components/layout/topbar";
+import { AlbumDialog } from "../components/modals/album_dialog";
+import { Toast } from "../components/common/toast";
+import { LOADING_ORB } from "../styles/app_styles";
+import {
+  COMPACT_BUTTON_SIZE,
+  PRIMARY_BUTTON,
+  SECONDARY_BUTTON,
+} from "../styles/button_styles";
+import {
+  albumInitials,
+  albumMemberCount,
+  formatDate,
+  isFriendsAlbum,
+} from "../utils/album_helpers";
+import * as STYLES from "../styles/albums_page_styles";
+
 export const AlbumDashboard = ({ user, token, onSignOut }) => {
   const [albums, setAlbums] = useState([]);
   const [invitations, setInvitations] = useState([]);
@@ -69,9 +60,7 @@ export const AlbumDashboard = ({ user, token, onSignOut }) => {
   const [saving, setSaving] = useState(false);
   const [busyInvitation, setBusyInvitation] = useState(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [themeMenuOpen, setThemeMenuOpen] = useState(false);
   const [syncState, setSyncState] = useState("connected");
-  const { mode, accent, toggleMode, setAccent } = useTheme();
   const selectedAlbum = albums.find((album) => album.id === selectedId) || null;
   const refreshDashboard = useCallback(async () => {
     const [nextAlbums, nextInvitations] = await Promise.all([
@@ -259,12 +248,7 @@ export const AlbumDashboard = ({ user, token, onSignOut }) => {
   };
   const openDialog = (name) => {
     setError("");
-    setThemeMenuOpen(false);
     setDialog(name);
-  };
-  const albumAvatar = (album) => {
-    if (album.cover_url) return <img src={album.cover_url} alt="" />;
-    return <span>{albumInitials(album.name)}</span>;
   };
   const invitationName = (invitation) =>
     invitation.album_name ||
@@ -273,8 +257,6 @@ export const AlbumDashboard = ({ user, token, onSignOut }) => {
   const canInvite =
     selectedAlbum &&
     (!selectedAlbum.owner_id || selectedAlbum.owner_id === user.id);
-  const isFriendsAlbum = (album) =>
-    (album.member_count || album.members?.length || 2) === 2;
   const syncStatus = !selectedAlbum
     ? "Up to date"
     : syncState === "connected"
@@ -282,236 +264,102 @@ export const AlbumDashboard = ({ user, token, onSignOut }) => {
       : syncState === "connecting"
         ? "Connecting"
         : "Reconnecting";
-  const syncClass =
-    !selectedAlbum || syncState === "connected"
-      ? "sync_connected"
-      : syncState === "connecting"
-        ? "sync_connecting"
-        : "sync_paused";
+  const syncConnected = !selectedAlbum || syncState === "connected";
+
+  const openCreateDialog = () => {
+    setAlbumKind("friends");
+    setAlbumName("");
+    setUsernameInput("");
+    openDialog("create");
+  };
+  const showAlbums = () => {
+    setView("albums");
+    setSelectedId(null);
+    setMobileMenuOpen(false);
+  };
+  const showInvitations = () => {
+    setView("invitations");
+    setSelectedId(null);
+    setMobileMenuOpen(false);
+  };
+  const selectAlbum = (albumId) => {
+    setView("albums");
+    setSelectedId(albumId);
+    setMobileMenuOpen(false);
+  };
+  const submitDialog =
+    dialog === "create"
+      ? submitCreateAlbum
+      : dialog === "rename"
+        ? submitRenameAlbum
+        : submitInvite;
+  const pageTitle =
+    view === "invitations"
+      ? "Invitations"
+      : selectedAlbum?.name || "All albums";
+  const firstName = user.display_name?.split(" ")[0] || user.username;
+
   return (
-    <div className="dashboard_shell min-h-screen">
-      <aside
-        className={`${SIDEBAR_CLASSES} ${mobileMenuOpen ? "sidebar_open" : ""}`}
-      >
-        <div className="sidebar_brand">
-          <span className="brand_mark">
-            <ImagePlus size={18} />
-          </span>
-          <span>haribum</span>
-          <button
-            className="mobile_close"
-            aria-label="Close menu"
-            onClick={() => setMobileMenuOpen(false)}
-          >
-            <X size={18} />
-          </button>
-        </div>
-        <button
-          className="new_album_button"
-          onClick={() => {
-            setAlbumKind("friends");
-            setUsernameInput("");
-            setAlbumName("");
-            openDialog("create");
-          }}
-        >
-          <Plus size={17} strokeWidth={2.5} /> New album
-        </button>
-        <div className="sidebar_section_heading">
-          <span>YOUR SPACE</span>
-        </div>
-        <nav className="sidebar_nav">
-          <button
-            className={view === "albums" && !selectedAlbum ? "nav_active" : ""}
-            onClick={() => {
-              setView("albums");
-              setSelectedId(null);
-              setMobileMenuOpen(false);
-            }}
-          >
-            <Images size={17} />
-            <span>All albums</span>
-            <span className="nav_count">{albums.length}</span>
-          </button>
-          <button
-            className={view === "invitations" ? "nav_active" : ""}
-            onClick={() => {
-              setView("invitations");
-              setSelectedId(null);
-              setMobileMenuOpen(false);
-            }}
-          >
-            <Bell size={17} />
-            <span>Invitations</span>
-            {invitations.length > 0 && (
-              <span className="nav_badge">{invitations.length}</span>
-            )}
-          </button>
-        </nav>
-        <div className="sidebar_album_heading">
-          <span>ALBUMS</span>
-          <button
-            aria-label="Create album"
-            onClick={() => {
-              setAlbumKind("friends");
-              setUsernameInput("");
-              setAlbumName("");
-              openDialog("create");
-            }}
-          >
-            <Plus size={15} />
-          </button>
-        </div>
-        <nav className="album_nav">
-          {albums.map((album, index) => (
-            <button
-              key={album.id}
-              className={
-                selectedId === album.id && view === "albums"
-                  ? "album_nav_active"
-                  : ""
-              }
-              onClick={() => {
-                setView("albums");
-                setSelectedId(album.id);
-                setMobileMenuOpen(false);
-              }}
-            >
-              <span className={`album_nav_thumb thumb_color_${index % 5}`}>
-                {albumAvatar(album)}
-              </span>
-              <span className="album_nav_name">{album.name}</span>
-            </button>
-          ))}
-          {albums.length === 0 && (
-            <p className="sidebar_empty">Your albums will show up here.</p>
-          )}
-        </nav>
-        <div className="sidebar_bottom">
-          <div className="profile_card">
-            {user.avatar_url ? (
-              <img className="profile_avatar" src={user.avatar_url} alt="" />
-            ) : (
-              <span className="profile_avatar profile_initial">
-                {(user.display_name || user.username || "Y")
-                  .slice(0, 1)
-                  .toUpperCase()}
-              </span>
-            )}
-            <span className="profile_details">
-              <b>{user.display_name || user.username}</b>
-              <small>@{user.username}</small>
-            </span>
-            <button
-              className="profile_more"
-              aria-label="Sign out"
-              title="Sign out"
-              onClick={onSignOut}
-            >
-              <LogOut size={16} />
-            </button>
-          </div>
-        </div>
-      </aside>
+    <div className={STYLES.DASHBOARD_SHELL}>
+      <Sidebar
+        user={user}
+        albums={albums}
+        invitations={invitations}
+        view={view}
+        selectedId={selectedId}
+        open={mobileMenuOpen}
+        onClose={() => setMobileMenuOpen(false)}
+        onShowAlbums={showAlbums}
+        onShowInvitations={showInvitations}
+        onSelectAlbum={selectAlbum}
+        onCreateAlbum={openCreateDialog}
+        onSignOut={onSignOut}
+      />
 
-      <main className="dashboard_main">
-        <header className="dashboard_topbar">
-          <button
-            className="mobile_menu_button"
-            aria-label="Open menu"
-            onClick={() => setMobileMenuOpen(true)}
-          >
-            <Menu size={21} />
-          </button>
-          <div className="breadcrumb">
-            <span>My space</span>
-            <ChevronRight size={14} />
-            <b>
-              {view === "invitations"
-                ? "Invitations"
-                : selectedAlbum?.name || "All albums"}
-            </b>
-          </div>
-          <div className="topbar_actions">
-            <span className={`sync_status ${syncClass}`}>
-              <i /> {syncStatus}
-            </span>
-            <button
-              className="icon_button theme_mode_button"
-              onClick={toggleMode}
-              title={
-                mode === "light"
-                  ? "Switch to dark theme"
-                  : "Switch to light theme"
-              }
-            >
-              {mode === "light" ? <Moon size={17} /> : <Sun size={17} />}
-            </button>
-            <div className="accent_picker">
-              <button
-                className="icon_button"
-                aria-label="Customize theme"
-                title="Customize theme"
-                onClick={() => setThemeMenuOpen((current) => !current)}
-              >
-                <Settings2 size={17} />
-              </button>
-              {themeMenuOpen && (
-                <div className="accent_menu">
-                  {ACCENTS.map((item) => (
-                    <button
-                      key={item.name}
-                      aria-label={`${item.name} accent`}
-                      onClick={() => {
-                        setAccent(item.name);
-                        setThemeMenuOpen(false);
-                      }}
-                    >
-                      <i style={{ backgroundColor: item.value }} />
-                      {item.name}
-                      {item.name === accent && <Check size={13} />}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </div>
-            <button
-              className="help_button"
-              title="Your albums are only visible to invited members"
-            >
-              <CircleHelp size={17} />
-            </button>
-          </div>
-        </header>
+      <main className={STYLES.DASHBOARD_MAIN}>
+        <Topbar
+          title={pageTitle}
+          syncLabel={syncStatus}
+          syncConnected={syncConnected}
+          onOpenMenu={() => setMobileMenuOpen(true)}
+        />
 
-        <div className="dashboard_content">
+        <div className={STYLES.DASHBOARD_CONTENT}>
           {error && !dialog && (
-            <div className="dashboard_alert" role="alert">
+            <div className={STYLES.DASHBOARD_ALERT} role="alert">
               <span>{error}</span>
               {loadError && (
                 <button
-                  className="secondary_button compact_button"
+                  className={`${SECONDARY_BUTTON} ${COMPACT_BUTTON_SIZE}`}
                   onClick={() => void retryDashboard()}
                 >
                   Try again
                 </button>
               )}
-              <button onClick={() => setError("")} aria-label="Dismiss error">
+              <button
+                className={STYLES.ALERT_DISMISS}
+                onClick={() => setError("")}
+                aria-label="Dismiss error"
+              >
                 <X size={16} />
               </button>
             </div>
           )}
           {loading ? (
-            <div className="dashboard_loading">
-              <div className="loading_orb" />
+            <div className={STYLES.DASHBOARD_LOADING}>
+              <div className={LOADING_ORB} />
               <p>Gathering your moments…</p>
             </div>
           ) : view === "invitations" ? (
-            <section className="invitations_page">
-              <div className="page_intro">
-                <span className="eyebrow">YOUR PEOPLE ARE THINKING OF YOU</span>
-                <h1>Invitations</h1>
-                <p>New shared albums, just for you.</p>
+            <section className={STYLES.SECTION_ENTER}>
+              <div className={STYLES.PAGE_INTRO}>
+                <span className={STYLES.EYEBROW}>
+                  YOUR PEOPLE ARE THINKING OF YOU
+                </span>
+                <h1 className={STYLES.PAGE_TITLE}>Invitations</h1>
+                <p className={STYLES.PAGE_TEXT}>
+                  New shared albums, just for you.
+                </p>
               </div>
               {loadError ? (
                 <EmptyState
@@ -520,7 +368,7 @@ export const AlbumDashboard = ({ user, token, onSignOut }) => {
                   body="Check your connection and try again."
                   action={
                     <button
-                      className="primary_button"
+                      className={PRIMARY_BUTTON}
                       onClick={() => void retryDashboard()}
                     >
                       Try again
@@ -528,46 +376,57 @@ export const AlbumDashboard = ({ user, token, onSignOut }) => {
                   }
                 />
               ) : invitations.length ? (
-                <div className="invitation_list">
-                  {invitations.map((invitation) => (
-                    <article className="invitation_card" key={invitation.id}>
-                      <div className="invitation_art">
-                        <ImagePlus size={22} />
-                      </div>
-                      <div className="invitation_info">
-                        <b>{invitationName(invitation)}</b>
-                        <span>
-                          {invitation.inviter_username ||
-                          invitation.inviter?.username
-                            ? `@${invitation.inviter_username || invitation.inviter?.username} invited you`
-                            : "You’ve been invited to join"}
-                        </span>
-                        <small>{formatDate(invitation.created_at)}</small>
-                      </div>
-                      <div className="invitation_actions">
-                        <button
-                          className="decline_button"
-                          disabled={busyInvitation === invitation.id}
-                          onClick={() => void respond(invitation, false)}
-                        >
-                          Not now
-                        </button>
-                        <button
-                          className="accept_button"
-                          disabled={busyInvitation === invitation.id}
-                          onClick={() => void respond(invitation, true)}
-                        >
-                          {busyInvitation === invitation.id ? (
-                            "Saving…"
-                          ) : (
-                            <>
-                              Join album <ArrowRight size={15} />
-                            </>
-                          )}
-                        </button>
-                      </div>
-                    </article>
-                  ))}
+                <div className={STYLES.INVITATION_LIST}>
+                  {invitations.map((invitation) => {
+                    const inviter =
+                      invitation.inviter_username ||
+                      invitation.inviter?.username;
+                    return (
+                      <article
+                        className={STYLES.INVITATION_CARD}
+                        key={invitation.id}
+                      >
+                        <div className={STYLES.INVITATION_ART}>
+                          <ImagePlus size={22} />
+                        </div>
+                        <div className={STYLES.INVITATION_INFO}>
+                          <b className={STYLES.INVITATION_TITLE}>
+                            {invitationName(invitation)}
+                          </b>
+                          <span className={STYLES.INVITATION_TEXT}>
+                            {inviter
+                              ? `@${inviter} invited you`
+                              : "You’ve been invited to join"}
+                          </span>
+                          <small className={STYLES.INVITATION_DATE}>
+                            {formatDate(invitation.created_at)}
+                          </small>
+                        </div>
+                        <div className={STYLES.INVITATION_ACTIONS}>
+                          <button
+                            className={STYLES.DECLINE_BUTTON}
+                            disabled={busyInvitation === invitation.id}
+                            onClick={() => void respond(invitation, false)}
+                          >
+                            Not now
+                          </button>
+                          <button
+                            className={STYLES.ACCEPT_BUTTON}
+                            disabled={busyInvitation === invitation.id}
+                            onClick={() => void respond(invitation, true)}
+                          >
+                            {busyInvitation === invitation.id ? (
+                              "Saving…"
+                            ) : (
+                              <>
+                                Join album <ArrowRight size={15} />
+                              </>
+                            )}
+                          </button>
+                        </div>
+                      </article>
+                    );
+                  })}
                 </div>
               ) : (
                 <EmptyState
@@ -578,61 +437,63 @@ export const AlbumDashboard = ({ user, token, onSignOut }) => {
               )}
             </section>
           ) : selectedAlbum ? (
-            <section className="album_detail_page">
-              <div className="album_detail_heading">
+            <section className={STYLES.SECTION_ENTER}>
+              <div className={STYLES.DETAIL_HEADING}>
                 <button
-                  className="back_to_albums"
+                  className={STYLES.BACK_BUTTON}
                   onClick={() => setSelectedId(null)}
                 >
                   <ArrowLeft size={15} /> All albums
                 </button>
-                <div className="detail_title_row">
-                  <div className="detail_title">
-                    <h1>{selectedAlbum.name}</h1>
-                    <span>
+                <div className={STYLES.DETAIL_TITLE_ROW}>
+                  <div className={STYLES.DETAIL_TITLE_GROUP}>
+                    <h1 className={STYLES.DETAIL_TITLE}>
+                      {selectedAlbum.name}
+                    </h1>
+                    <span className={STYLES.DETAIL_BADGE}>
                       {isFriendsAlbum(selectedAlbum)
                         ? "Friends album"
                         : "Group album"}
                     </span>
                   </div>
-                  <div className="detail_actions">
+                  <div className={STYLES.DETAIL_ACTIONS}>
                     <button
-                      className="secondary_button"
+                      className={`${SECONDARY_BUTTON} ${STYLES.DETAIL_SECONDARY_PHONE}`}
                       onClick={() => {
                         setAlbumName(selectedAlbum.name);
                         openDialog("rename");
                       }}
                     >
                       <Pencil size={15} />
-                      <span>Edit name</span>
+                      <span className={STYLES.HIDE_ON_TABLET}>Edit name</span>
                     </button>
                     {canInvite && (
                       <button
-                        className="primary_button compact_button"
+                        className={`${PRIMARY_BUTTON} ${COMPACT_BUTTON_SIZE} ${STYLES.DETAIL_PRIMARY_PHONE}`}
                         onClick={() => {
                           setUsernameInput("");
                           openDialog("invite");
                         }}
                       >
-                        <UserRoundPlus size={16} /> Invite someone
+                        <UserRoundPlus size={16} className="shrink-0" />
+                        <span className={STYLES.HIDE_ON_PHONE}>
+                          Invite someone
+                        </span>
                       </button>
                     )}
                   </div>
                 </div>
-                <div className="album_meta">
-                  <span>
-                    <Users size={15} />{" "}
-                    {selectedAlbum.member_count ||
-                      selectedAlbum.members?.length ||
-                      2}{" "}
+                <div className={STYLES.ALBUM_META}>
+                  <span className={STYLES.ALBUM_META_ITEM}>
+                    <Users size={15} /> {albumMemberCount(selectedAlbum)}{" "}
                     members
                   </span>
-                  <span>
+                  <span className={STYLES.ALBUM_META_ITEM}>
                     <Clock3 size={14} /> Updated{" "}
                     {formatDate(selectedAlbum.updated_at)}
                   </span>
-                  <span className="album_live">
-                    <i /> Live shared album
+                  <span className={STYLES.ALBUM_LIVE}>
+                    <i className={STYLES.ALBUM_LIVE_DOT} /> Live shared album
                   </span>
                 </div>
               </div>
@@ -648,52 +509,51 @@ export const AlbumDashboard = ({ user, token, onSignOut }) => {
               />
             </section>
           ) : (
-            <section className="albums_home">
-              <div className="home_welcome">
-                <div>
-                  <span className="eyebrow">
+            <section className={STYLES.SECTION_ENTER}>
+              <div className={STYLES.WELCOME}>
+                <div className={STYLES.WELCOME_TEXT}>
+                  <span className={STYLES.EYEBROW}>
                     A LITTLE SPACE FOR YOUR PEOPLE
                   </span>
-                  <h1>
-                    {view === "albums"
-                      ? `Your moments, ${user.display_name?.split(" ")[0] || user.username}.`
-                      : "Your shared albums."}
+                  <h1 className={STYLES.WELCOME_TITLE}>
+                    Your moments, {firstName}.
                   </h1>
-                  <p>Life is better when the good bits are shared.</p>
+                  <p className={STYLES.WELCOME_SUBTITLE}>
+                    Life is better when the good bits are shared.
+                  </p>
                 </div>
-                <div className="welcome_art" aria-hidden="true">
-                  <div className="welcome_sun" />
-                  <div className="welcome_hill hill_back" />
-                  <div className="welcome_hill hill_front" />
-                  <span>♥</span>
+                <div className={STYLES.WELCOME_ART} aria-hidden="true">
+                  <div className={STYLES.WELCOME_SUN} />
+                  <div className={STYLES.WELCOME_HILL_BACK} />
+                  <div className={STYLES.WELCOME_HILL_FRONT} />
+                  <span className={STYLES.WELCOME_HEART}>♥</span>
                 </div>
               </div>
-              <div className="home_toolbar">
-                <div className="section_title">
-                  <div>
-                    <h2>
-                      Your albums <span>{albums.length}</span>
-                    </h2>
-                    <p>Little collections, made together.</p>
-                  </div>
+              <div className={STYLES.HOME_TOOLBAR}>
+                <div>
+                  <h2 className={STYLES.SECTION_TITLE}>
+                    Your albums{" "}
+                    <span className={STYLES.SECTION_COUNT}>
+                      {albums.length}
+                    </span>
+                  </h2>
+                  <p className={STYLES.SECTION_SUBTITLE}>
+                    Little collections, made together.
+                  </p>
                 </div>
-                <div className="home_tools">
-                  <label className="search_field">
+                <div className={STYLES.HOME_TOOLS}>
+                  <label className={STYLES.SEARCH_FIELD}>
                     <Search size={16} />
                     <input
+                      className={STYLES.SEARCH_INPUT}
                       value={search}
                       onChange={(event) => setSearch(event.target.value)}
                       placeholder="Find an album"
                     />
                   </label>
                   <button
-                    className="primary_button compact_button"
-                    onClick={() => {
-                      setAlbumKind("friends");
-                      setAlbumName("");
-                      setUsernameInput("");
-                      openDialog("create");
-                    }}
+                    className={`${PRIMARY_BUTTON} ${COMPACT_BUTTON_SIZE} ${STYLES.COMPACT_PHONE_BUTTON}`}
+                    onClick={openCreateDialog}
                   >
                     <Plus size={17} /> New album
                   </button>
@@ -706,7 +566,7 @@ export const AlbumDashboard = ({ user, token, onSignOut }) => {
                   body="Check your connection and try again."
                   action={
                     <button
-                      className="primary_button"
+                      className={PRIMARY_BUTTON}
                       onClick={() => void retryDashboard()}
                     >
                       Try again
@@ -714,63 +574,73 @@ export const AlbumDashboard = ({ user, token, onSignOut }) => {
                   }
                 />
               ) : filteredAlbums.length ? (
-                <div className="album_grid">
+                <div className={STYLES.ALBUM_GRID}>
                   {filteredAlbums.map((album, index) => (
                     <button
-                      className="album_card"
-                      key={album.id}
-                      onClick={() => {
-                        setView("albums");
-                        setSelectedId(album.id);
+                      className={STYLES.ALBUM_CARD}
+                      style={{
+                        animationDelay: `${Math.min(index, 5) * 0.04}s`,
                       }}
+                      key={album.id}
+                      onClick={() => selectAlbum(album.id)}
                     >
-                      <div className={`album_cover cover_style_${index % 5}`}>
+                      <div
+                        className={`${STYLES.ALBUM_COVER_BASE} ${STYLES.ALBUM_COVER_COLORS[index % STYLES.ALBUM_COVER_COLORS.length]}`}
+                      >
                         {album.cover_url ? (
-                          <img src={album.cover_url} alt="" />
+                          <img
+                            className={STYLES.ALBUM_COVER_IMAGE}
+                            src={album.cover_url}
+                            alt=""
+                          />
                         ) : (
-                          <div className="cover_art">
-                            <span>{albumInitials(album.name)}</span>
-                            <i />
-                            <i />
-                            <i />
+                          <div className={STYLES.COVER_ART}>
+                            <span className={STYLES.COVER_ART_INITIALS}>
+                              {albumInitials(album.name)}
+                            </span>
+                            {STYLES.COVER_ART_CIRCLES.map((circle) => (
+                              <i key={circle} className={circle} />
+                            ))}
                           </div>
                         )}
-                        <span className="cover_kind">
+                        <span className={STYLES.COVER_KIND}>
                           {isFriendsAlbum(album) ? "FRIENDS" : "GROUP"}
                         </span>
-                        <span className="cover_arrow">
+                        <span className={STYLES.COVER_ARROW}>
                           <ArrowRight size={16} />
                         </span>
                       </div>
-                      <div className="album_card_info">
-                        <div>
-                          <h3>{album.name}</h3>
-                          <span>
-                            <Users size={13} />{" "}
-                            {album.member_count || album.members?.length || 2}{" "}
-                            people
+                      <div className={STYLES.ALBUM_CARD_INFO}>
+                        <div className={STYLES.ALBUM_CARD_TEXT}>
+                          <h3 className={STYLES.ALBUM_CARD_TITLE}>
+                            {album.name}
+                          </h3>
+                          <span className={STYLES.ALBUM_CARD_MEMBERS}>
+                            <Users size={13} /> {albumMemberCount(album)} people
                           </span>
                         </div>
-                        <span className="album_card_count">
-                          {album.media_count ?? "—"} <small>moments</small>
+                        <span className={STYLES.ALBUM_CARD_COUNT}>
+                          {album.media_count ?? "—"}{" "}
+                          <small className={STYLES.ALBUM_CARD_COUNT_LABEL}>
+                            moments
+                          </small>
                         </span>
                       </div>
                     </button>
                   ))}
                   <button
-                    className="create_album_card"
-                    onClick={() => {
-                      setAlbumKind("friends");
-                      setAlbumName("");
-                      setUsernameInput("");
-                      openDialog("create");
-                    }}
+                    className={STYLES.CREATE_ALBUM_CARD}
+                    onClick={openCreateDialog}
                   >
-                    <span className="create_album_icon">
+                    <span className={STYLES.CREATE_ALBUM_ICON}>
                       <Plus size={20} />
                     </span>
-                    <b>Start a new album</b>
-                    <span>Friends, family, your favorite people.</span>
+                    <b className={STYLES.CREATE_ALBUM_TITLE}>
+                      Start a new album
+                    </b>
+                    <span className={STYLES.CREATE_ALBUM_TEXT}>
+                      Friends, family, your favorite people.
+                    </span>
                   </button>
                 </div>
               ) : (
@@ -787,11 +657,8 @@ export const AlbumDashboard = ({ user, token, onSignOut }) => {
                   action={
                     !search ? (
                       <button
-                        className="primary_button"
-                        onClick={() => {
-                          setAlbumKind("friends");
-                          openDialog("create");
-                        }}
+                        className={PRIMARY_BUTTON}
+                        onClick={openCreateDialog}
                       >
                         <Plus size={16} /> Create an album
                       </button>
@@ -799,12 +666,12 @@ export const AlbumDashboard = ({ user, token, onSignOut }) => {
                   }
                 />
               )}
-              <div className="home_footer">
-                <span>
-                  <span className="footer_heart">♥</span> Made for the moments
-                  that matter
+              <div className={STYLES.HOME_FOOTER}>
+                <span className={STYLES.FOOTER_NOTE}>
+                  <span className={STYLES.FOOTER_HEART}>♥</span> Made for the
+                  moments that matter
                 </span>
-                <button onClick={onSignOut}>
+                <button className={STYLES.FOOTER_SIGN_OUT} onClick={onSignOut}>
                   Sign out <ArrowDownLeft size={14} />
                 </button>
               </div>
@@ -813,181 +680,26 @@ export const AlbumDashboard = ({ user, token, onSignOut }) => {
         </div>
       </main>
 
-      {mobileMenuOpen && (
-        <button
-          className="mobile_scrim"
-          aria-label="Close menu"
-          onClick={() => setMobileMenuOpen(false)}
+      {dialog && (
+        <AlbumDialog
+          dialog={dialog}
+          albumTitle={selectedAlbum?.name}
+          albumKind={albumKind}
+          albumName={albumName}
+          usernameInput={usernameInput}
+          error={error}
+          saving={saving}
+          onKindChange={(kind) => {
+            setAlbumKind(kind);
+            setError("");
+          }}
+          onAlbumNameChange={setAlbumName}
+          onUsernameChange={setUsernameInput}
+          onSubmit={submitDialog}
+          onClose={() => setDialog(null)}
         />
       )}
-      {dialog && (
-        <div
-          className="modal_scrim"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) setDialog(null);
-          }}
-        >
-          <form
-            className="modal_card"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby="modal-heading"
-            onSubmit={
-              dialog === "create"
-                ? submitCreateAlbum
-                : dialog === "rename"
-                  ? submitRenameAlbum
-                  : submitInvite
-            }
-          >
-            <button
-              className="modal_close"
-              type="button"
-              aria-label="Close"
-              onClick={() => setDialog(null)}
-            >
-              <X size={18} />
-            </button>
-            <span className="modal_icon">
-              {dialog === "rename" ? (
-                <Pencil size={20} />
-              ) : dialog === "invite" ? (
-                <UserRoundPlus size={20} />
-              ) : (
-                <ImagePlus size={21} />
-              )}
-            </span>
-            <span className="eyebrow">
-              {dialog === "create"
-                ? "MAKE A LITTLE SPACE"
-                : dialog === "invite"
-                  ? "THE MORE THE MERRIER"
-                  : "MAKE IT YOURS"}
-            </span>
-            <h2 id="modal-heading">
-              {dialog === "create"
-                ? "Start an album"
-                : dialog === "invite"
-                  ? "Invite someone"
-                  : "Edit album name"}
-            </h2>
-            <p>
-              {dialog === "create"
-                ? "Choose who it’s for. We’ll send them an invitation."
-                : dialog === "invite"
-                  ? `Invite someone to ${selectedAlbum?.name || "this album"} by their unique username.`
-                  : "A new name, same favorite people."}
-            </p>
-            {dialog === "create" && (
-              <div className="album_kind_picker">
-                <button
-                  type="button"
-                  className={albumKind === "friends" ? "kind_selected" : ""}
-                  onClick={() => {
-                    setAlbumKind("friends");
-                    setError("");
-                  }}
-                >
-                  <span className="kind_emoji">☺</span>
-                  <b>Just us two</b>
-                  <small>For a friend or favorite person</small>
-                </button>
-                <button
-                  type="button"
-                  className={albumKind === "group" ? "kind_selected" : ""}
-                  onClick={() => {
-                    setAlbumKind("group");
-                    setError("");
-                  }}
-                >
-                  <Users size={19} />
-                  <b>A little group</b>
-                  <small>For 2 or more invitees</small>
-                </button>
-              </div>
-            )}
-            {(dialog === "create" || dialog === "rename") && (
-              <label className="modal_label">
-                Album name
-                <input
-                  value={albumName}
-                  onChange={(event) => setAlbumName(event.target.value)}
-                  placeholder="e.g. Sunday people"
-                  maxLength={70}
-                  autoFocus
-                />
-              </label>
-            )}
-            {(dialog === "create" || dialog === "invite") && (
-              <label className="modal_label">
-                {dialog === "create"
-                  ? `Invite ${albumKind === "friends" ? "a friend" : "people"}`
-                  : "Their username"}
-                <span className="username_modal_input">
-                  <span>@</span>
-                  <input
-                    value={usernameInput}
-                    onChange={(event) => setUsernameInput(event.target.value)}
-                    placeholder={
-                      dialog === "create" && albumKind === "group"
-                        ? "alex, sam, jamie"
-                        : "theirname"
-                    }
-                    autoFocus={dialog === "invite"}
-                  />
-                </span>
-                {dialog === "create" && (
-                  <small>
-                    {albumKind === "friends"
-                      ? "One invitee creates a friends album."
-                      : "Use at least two usernames, separated by commas."}
-                  </small>
-                )}
-              </label>
-            )}
-            {error && (
-              <div className="modal_error" role="alert">
-                {error}
-              </div>
-            )}
-            <div className="modal_actions">
-              <button
-                type="button"
-                className="secondary_button"
-                onClick={() => setDialog(null)}
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                className="primary_button"
-                disabled={
-                  saving ||
-                  ((dialog === "create" || dialog === "rename") &&
-                    !albumName.trim()) ||
-                  (dialog === "invite" && !usernameInput.trim())
-                }
-              >
-                {saving
-                  ? "Saving…"
-                  : dialog === "create"
-                    ? "Send invitations"
-                    : dialog === "invite"
-                      ? "Send invitation"
-                      : "Save changes"}{" "}
-                {!saving && <ArrowRight size={16} />}
-              </button>
-            </div>
-          </form>
-        </div>
-      )}
-
-      {toast && (
-        <div className="toast_message" role="status" aria-live="polite">
-          <Check size={16} />
-          {toast}
-        </div>
-      )}
+      <Toast message={toast} />
     </div>
   );
 };
